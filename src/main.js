@@ -978,7 +978,7 @@ updateChart({ forecasts, forecastChart } = this) {
     `;
   }
 
-renderMain({ config, sun, weather, temperature, feels_like, description } = this) {
+renderMain({ config, sun, weather, temperature, feels_like, description, precip24hr } = this) {
   if (config.show_main === false)
     return html``;
 
@@ -991,6 +991,7 @@ renderMain({ config, sun, weather, temperature, feels_like, description } = this
   const showCurrentCondition = config.show_current_condition !== false;
   const showTemperature = config.show_temperature !== false;
   const showSeconds = config.show_time_seconds === true;
+  const show_precip24hr = config.show_precip24hr;
 
   let roundedTemperature = parseFloat(temperature);
   if (!isNaN(roundedTemperature) && roundedTemperature % 1 !== 0) {
@@ -1001,6 +1002,11 @@ renderMain({ config, sun, weather, temperature, feels_like, description } = this
   if (!isNaN(roundedFeelsLike) && roundedFeelsLike % 1 !== 0) {
     roundedFeelsLike = Math.round(roundedFeelsLike * 10) / 10;
   }
+
+  let roundedPrecip24hr = parseFloat(precip24hr);
+    if (!isNaN(roundedPrecip24hr) && roundedPrecip24hr % 1 !== 0) {
+      roundedPrecip24hr = Math.round(roundedPrecip24hr * 10) / 10;
+  }  
 
   const iconHtml = config.animated_icons || config.icons
     ? html`<img src="${this.getWeatherIcon(weather.state, sun.state)}" alt="">`
@@ -1062,6 +1068,13 @@ renderMain({ config, sun, weather, temperature, feels_like, description } = this
               <span>${this.ll(weather.state)}</span>
             </div>
           ` : ''}
+          ${show_precip24hr ? html`
+            <div class="precip24hr">
+              ${this.ll('precip24hr')}
+              <span>Past 24 Hour Precip: ${roundedPrecip24hr.toFixed(2)}\""</span>
+            </div>
+          ` : ''}  
+
           ${showDescription ? html`
             <div class="description">
               ${description}
