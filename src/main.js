@@ -163,6 +163,7 @@ set hass(hass) {
 
     this.feels_like = this.config.feels_like && hass.states[this.config.feels_like] ? hass.states[this.config.feels_like].state : this.weather.attributes.apparent_temperature;
     this.description = this.config.description && hass.states[this.config.description] ? hass.states[this.config.description].state : this.weather.attributes.description;
+    this.precip24hr = this.config.precip24hr && hass.states[this.config.precip24hr] ? hass.states[this.config.precip24hr].state : this.weather.attributes.precip24hr;	  
   }
 
   if (this.weather && !this.forecastSubscriber) {
@@ -949,6 +950,11 @@ updateChart({ forecasts, forecastChart } = this) {
           margin-top: 5px;
           font-weight: 400;
         }
+        .main .precip24hr {
+          font-size: 13px;
+          margin-top: 5px;
+          font-weight: 400;
+        }		
         .main .description {
 	  font-style: italic;
           font-size: 13px;
@@ -978,7 +984,7 @@ updateChart({ forecasts, forecastChart } = this) {
     `;
   }
 
-renderMain({ config, sun, weather, temperature, feels_like, description } = this) {
+renderMain({ config, sun, weather, temperature, feels_like, description, precip24hr } = this) {
   if (config.show_main === false)
     return html``;
 
