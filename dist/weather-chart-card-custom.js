@@ -19180,7 +19180,7 @@ renderLastUpdated() {
   }
 }
 
-customElements.define('weather-chart-card', WeatherChartCard);
+customElements.define('weather-chart-card-custom', WeatherChartCardCustom);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
