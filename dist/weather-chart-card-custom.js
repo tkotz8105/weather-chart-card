@@ -877,6 +877,7 @@ const ALT_SCHEMA = [
   { name: "dew_point", title: "Alternative dew pointsensor", selector: { entity: { domain: 'sensor' } } },
   { name: "wind_gust_speed", title: "Alternative wind gust speed sensor", selector: { entity: { domain: 'sensor' } } },
   { name: "visibility", title: "Alternative visibility sensor", selector: { entity: { domain: 'sensor' } } },
+  { name: "precip24", title: "Alternative precip24 sensor", selector: { entity: { domain: 'sensor' } } },  
 ];
 
 class WeatherChartCardEditor extends s {
@@ -17938,6 +17939,7 @@ set hass(hass) {
 
     this.feels_like = this.config.feels_like && hass.states[this.config.feels_like] ? hass.states[this.config.feels_like].state : this.weather.attributes.apparent_temperature;
     this.description = this.config.description && hass.states[this.config.description] ? hass.states[this.config.description].state : this.weather.attributes.description;
+    this.precip24hr = this.config.precip24hr && hass.states[this.config.precip24hr] ? hass.states[this.config.precip24hr].state : this.weather.attributes.precip24hr;   
   }
 
   if (this.weather && !this.forecastSubscriber) {
@@ -18724,8 +18726,13 @@ updateChart({ forecasts, forecastChart } = this) {
           margin-top: 5px;
           font-weight: 400;
         }
+        .main .precip24hr {
+          font-size: 13px;
+          margin-top: 5px;
+          font-weight: 400;
+        }
         .main .description {
-	  font-style: italic;
+	      font-style: italic;
           font-size: 13px;
           margin-top: 5px;
           font-weight: 400;
@@ -18753,7 +18760,7 @@ updateChart({ forecasts, forecastChart } = this) {
     `;
   }
 
-renderMain({ config, sun, weather, temperature, feels_like, description } = this) {
+renderMain({ config, sun, weather, temperature, feels_like, description, precip24hr } = this) {
   if (config.show_main === false)
     return x``;
 
@@ -18766,6 +18773,7 @@ renderMain({ config, sun, weather, temperature, feels_like, description } = this
   const showCurrentCondition = config.show_current_condition !== false;
   const showTemperature = config.show_temperature !== false;
   const showSeconds = config.show_time_seconds === true;
+  const show_precip24hr = config.show_precip24hr;
 
   let roundedTemperature = parseFloat(temperature);
   if (!isNaN(roundedTemperature) && roundedTemperature % 1 !== 0) {
@@ -18776,7 +18784,10 @@ renderMain({ config, sun, weather, temperature, feels_like, description } = this
   if (!isNaN(roundedFeelsLike) && roundedFeelsLike % 1 !== 0) {
     roundedFeelsLike = Math.round(roundedFeelsLike * 10) / 10;
   }
-
+  let roundedPrecip24hr = parseFloat(precip24hr);
+  if (!isNaN(roundedPrecip24hr) && roundedPrecip24hr % 1 !== 0) {
+    roundedPrecip24hr = Math.round(roundedPrecip24hr * 10) / 10;
+  }
   const iconHtml = config.animated_icons || config.icons
     ? x`<img src="${this.getWeatherIcon(weather.state, sun.state)}" alt="">`
     : x`<ha-icon icon="${this.getWeatherIcon(weather.state, sun.state)}"></ha-icon>`;
@@ -18837,6 +18848,11 @@ renderMain({ config, sun, weather, temperature, feels_like, description } = this
               <span>${this.ll(weather.state)}</span>
             </div>
           ` : ''}
+          ${show_precip24hr ? x`
+            <div class="precip24hr">
+              <span>Past 24 Hour Precip: ${roundedPrecip24hr.toFixed(2)}\""</span>
+            </div>
+          ` : ''}   
           ${showDescription ? x`
             <div class="description">
               ${description}
